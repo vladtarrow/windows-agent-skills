@@ -1,0 +1,43 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          awk -v tag="$tag" '
+            /^## / { if (found) exit; if (index($0, "## " tag) == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "No section for $tag in CHANGELOG.md"; exit 1; fi
+          cat notes.md
+
+      - name: Build zip of skills and scripts
+        shell: bash
+        run: |
+          name="windows-agent-skills-${GITHUB_REF_NAME}"
+          mkdir -p "dist/$name"
+          cp -r skills .claude-plugin LICENSE README.md CHANGELOG.md "dist/$name/"
+          (cd dist && zip -qr "$name.zip" "$name")
+          unzip -l "dist/$name.zip" | tail -1
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/windows-agent-skills-${GITHUB_REF_NAME}.zip" \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
