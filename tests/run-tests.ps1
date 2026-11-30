@@ -53,7 +53,15 @@ if ($PSVersionTable.PSEdition -eq 'Desktop') { $edition = 'Windows PowerShell' }
 Write-Host '----------------------------------------------------------------'
 if ($failed -gt 0) {
     Write-Host 'Failed tests:'
-    $script:Results | Where-Object { $_.Status -eq 'FAIL' } | ForEach-Object { Write-Host "  $($_.Name) -- $($_.Message)" }
+    $script:Results | Where-Object { $_.Status -eq 'FAIL' } | ForEach-Object {
+        Write-Host "  $($_.Name) -- $($_.Message)"
+        if ($env:GITHUB_ACTIONS -eq 'true') {
+            # Workflow annotations are visible on the run page without signing in.
+            $msg = ($_.Message -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')
+            if ($msg.Length -gt 900) { $msg = $msg.Substring(0, 900) + '...' }
+            Write-Host "::error title=$($edition) $($PSVersionTable.PSVersion) $($_.Name -replace '[,:]', ' ')::$msg"
+        }
+    }
 }
 Write-Host ("{0} {1} on {2}: {3} passed, {4} failed, {5} skipped ({6} s)" -f $edition, $PSVersionTable.PSVersion, $os, $passed, $failed, $skipped, $elapsed)
 if ($failed -gt 0) { exit 1 }
