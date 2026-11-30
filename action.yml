@@ -1,0 +1,48 @@
+name: Windows Compat Scan for Repos
+description: Find POSIX-only assumptions that break on native Windows (npm scripts, paths, CRLF, file names) as PR annotations.
+author: Vladyslav Tarasenko
+
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  path:
+    description: Folder to scan, relative to the workspace.
+    required: false
+    default: '.'
+  fail-on:
+    description: Fail the step when a finding of this severity or worse exists. One of none, error, warn, info.
+    required: false
+    default: none
+  exclude:
+    description: Extra folder names to skip, comma-separated (node_modules, dist, build, vendor and similar are always skipped).
+    required: false
+    default: ''
+
+outputs:
+  errors:
+    description: Number of error findings (will fail on Windows).
+    value: ${{ steps.scan.outputs.errors }}
+  warnings:
+    description: Number of warn findings.
+    value: ${{ steps.scan.outputs.warnings }}
+  notices:
+    description: Number of info findings.
+    value: ${{ steps.scan.outputs.notices }}
+  total:
+    description: Total number of findings.
+    value: ${{ steps.scan.outputs.total }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: pwsh
+      env:
+        WCS_PATH: ${{ inputs.path }}
+        WCS_FAIL_ON: ${{ inputs.fail-on }}
+        WCS_EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        & (Join-Path $env:GITHUB_ACTION_PATH 'tools/Invoke-CompatScanAction.ps1') -Path $env:WCS_PATH -FailOn $env:WCS_FAIL_ON -Exclude $env:WCS_EXCLUDE
+        exit $LASTEXITCODE

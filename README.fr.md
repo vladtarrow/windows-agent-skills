@@ -34,6 +34,20 @@ Plugin Claude Code, dans une session Claude Code :
 /plugin install windows-agent-skills@windows-agent-skills
 ```
 
+## GitHub Action
+
+Analysez un dépôt à la recherche d'hypothèses propres à POSIX à chaque push ou pull request. Chaque résultat apparaît comme une annotation sur le fichier et la ligne :
+
+```yaml
+- uses: actions/checkout@v7
+- uses: vladtarrow/windows-agent-skills@v0.1.1
+  with:
+    path: .
+    fail-on: error   # none (default), error, warn or info
+```
+
+L'action exécute `Find-PosixAssumptions.ps1` avec PowerShell 7 sur des runners Ubuntu et Windows. Elle définit les sorties `errors`, `warnings`, `notices` et `total`, et écrit un tableau dans le résumé du job. Utilisez `exclude: fixtures,examples` pour ignorer d'autres dossiers.
+
 ## Fonctionnalités
 
 | Skill | Ce que l'agent obtient |
@@ -49,7 +63,7 @@ Plugin Claude Code, dans une session Claude Code :
 
 *Une analyse réelle d'une copie git de [tests/fixtures/posix-repo](tests/fixtures/posix-repo), un exemple volontairement non portable, avec en plus un script en CRLF, un fichier batch et des entrées d'index qui ne peuvent pas exister sur un disque Windows (`docs/aux.md`, `notes/a:b.md`, `readme.md`, un lien symbolique), ajoutés de la même façon que dans `tests/port.Tests.ps1` : 16 erreurs, 8 avertissements et 4 constats informatifs. L'image est un extrait ; la [sortie complète](docs/demo-scan.txt) se trouve dans le dépôt.*
 
-Les chiffres, tous comptés dans ce dépôt : 6 skills, 17 scripts utilitaires, 63 entrées de pièges et 187 tests. Sous Windows PowerShell 5.1 sur Windows 10, 178 tests passent et 9 sont ignorés à dessein (PowerShell 7 ou Linux uniquement, ou marqués comme non exécutables).
+Les chiffres, tous comptés dans ce dépôt : 6 skills, 17 scripts utilitaires, 63 entrées de pièges et 189 tests. Sous Windows PowerShell 5.1 sur Windows 10, 180 tests passent et 9 sont ignorés à dessein (PowerShell 7 ou Linux uniquement, ou marqués comme non exécutables).
 
 ## Fonctionnement
 

@@ -289,3 +289,39 @@ Test 'Find-PosixAssumptions checks tracked names inside excluded folders (review
     $f = @(& $scanner -Path $d -Json | ConvertFrom-Json | ForEach-Object { $_ })
     Assert-True (@($f | Where-Object { $_.Rule -eq 'name-reserved' -and $_.File -eq 'build/aux.js' }).Count -eq 1) 'build/aux.js must be reported'
 }
+
+Test 'GitHub Action wrapper writes annotations, outputs, summary and honours fail-on' {
+    $wrapper = Join-Path (Join-Path $script:RepoRoot 'tools') 'Invoke-CompatScanAction.ps1'
+    $d = New-TestDir 'action'
+    $out = Join-Path $d 'output.txt'
+    $sum = Join-Path $d 'summary.md'
+    $envs = @{ GITHUB_OUTPUT = $out; GITHUB_STEP_SUMMARY = $sum; GITHUB_WORKSPACE = $script:RepoRoot }
+    $args1 = @('-NoProfile', '-NonInteractive', '-File', $wrapper, '-Path', 'tests/fixtures/posix-repo', '-FailOn', 'none')
+    if (Test-OnWindows) { $args1 = @('-ExecutionPolicy', 'Bypass') + $args1 }
+    $r = Invoke-Process -FilePath (Get-PowerShellExe) -ArgumentList $args1 -WorkingDirectory $script:RepoRoot -Environment $envs
+    Assert-Equal 0 $r.ExitCode $r.StdErr
+    Assert-Match '::error file=tests/fixtures/posix-repo/package.json,line=6,title=windows-compat%3A npm-rm::' $r.StdOut
+    Assert-Match '::warning file=tests/fixtures/posix-repo/src/paths.mjs,line=5,' $r.StdOut
+    Assert-Match '::notice file=tests/fixtures/posix-repo/Makefile,' $r.StdOut
+    $o = [IO.File]::ReadAllText($out)
+    Assert-Match '(?m)^errors=\d+$' $o
+    Assert-NotMatch '(?m)^errors=0$' $o
+    Assert-Match '\| error \| npm-rm \|' ([IO.File]::ReadAllText($sum))
+    $args2 = $args1.Clone(); $args2[$args2.Count - 1] = 'error'
+    $r2 = Invoke-Process -FilePath (Get-PowerShellExe) -ArgumentList $args2 -WorkingDirectory $script:RepoRoot -Environment $envs
+    Assert-Equal 1 $r2.ExitCode 'fail-on error must fail on the fixture'
+    $args3 = @('-NoProfile', '-NonInteractive', '-File', $wrapper, '-Path', '.', '-FailOn', 'error', '-Exclude', 'fixtures')
+    if (Test-OnWindows) { $args3 = @('-ExecutionPolicy', 'Bypass') + $args3 }
+    $r3 = Invoke-Process -FilePath (Get-PowerShellExe) -ArgumentList $args3 -WorkingDirectory $script:RepoRoot -Environment $envs
+    Assert-Equal 0 $r3.ExitCode "this repository must scan clean: $($r3.StdOut)"
+}
+
+Test 'action.yml has a name, a short description, branding and runs the wrapper' {
+    $a = [IO.File]::ReadAllText((Join-Path $script:RepoRoot 'action.yml'))
+    $desc = [regex]::Match($a, '(?m)^description:\s*(.+)$').Groups[1].Value.Trim()
+    Assert-True ($desc.Length -gt 20 -and $desc.Length -le 125) "description length $($desc.Length)"
+    Assert-Match '(?m)^name:\s*\S' $a
+    Assert-Match '(?m)^branding:' $a
+    Assert-Match 'tools/Invoke-CompatScanAction\.ps1' $a
+    Assert-True (Test-Path -LiteralPath (Join-Path (Join-Path $script:RepoRoot 'tools') 'Invoke-CompatScanAction.ps1')) 'wrapper exists'
+}

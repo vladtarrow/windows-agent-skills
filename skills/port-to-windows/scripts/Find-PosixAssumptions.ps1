@@ -29,6 +29,8 @@ param(
     [ValidateSet('none', 'error', 'warn', 'info')][string]$FailOnSeverity = 'none',
     [int]$MaxFileKB = 512,
     [string[]]$ExcludeDir = @('node_modules', '.git', 'dist', 'build', 'out', 'vendor', '.venv', 'venv', 'env', 'target', '__pycache__', '.next', '.nuxt', 'coverage', '.tox', 'site-packages', 'third_party'),
+    # More folders to skip, added to -ExcludeDir (comma-separated values are split).
+    [string[]]$ExtraExcludeDir = @(),
     # Base folder length assumed for the long-path check (C:\Users\someone\source\repos\project\).
     [int]$BaseLength = 60
 )
@@ -91,6 +93,7 @@ if ($null -ne $staged -and (Test-Path -LiteralPath (Join-Path $root '.git'))) {
         $files.Add($rel)
     }
 }
+$ExcludeDir = @($ExcludeDir) + @($ExtraExcludeDir | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().Trim('/', '\') } | Where-Object { $_ })
 $excludeRegex = '(^|/)(' + (($ExcludeDir | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')(/|$)'
 # -CaseSensitive matters: plain Sort-Object -Unique would merge README.md and readme.md.
 $allFiles = @($files | Sort-Object -Unique -CaseSensitive)

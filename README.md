@@ -34,6 +34,20 @@ Claude Code plugin, inside a Claude Code session:
 /plugin install windows-agent-skills@windows-agent-skills
 ```
 
+## GitHub Action
+
+Scan a repository for POSIX-only assumptions on every push or pull request. Each finding shows up as an annotation on the file and line:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: vladtarrow/windows-agent-skills@v0.1.1
+  with:
+    path: .
+    fail-on: error   # none (default), error, warn or info
+```
+
+The action runs `Find-PosixAssumptions.ps1` with PowerShell 7 on Ubuntu and Windows runners. It sets the outputs `errors`, `warnings`, `notices` and `total`, and writes a table to the job summary. Use `exclude: fixtures,examples` to skip more folders.
+
 ## Features
 
 | Skill | What the agent gets |
@@ -49,7 +63,7 @@ Claude Code plugin, inside a Claude Code session:
 
 *A real scan of a git copy of [tests/fixtures/posix-repo](tests/fixtures/posix-repo), a deliberately non-portable sample, plus a CRLF script, a batch file and index entries that cannot exist on a Windows disk (`docs/aux.md`, `notes/a:b.md`, `readme.md`, a symlink), planted the way `tests/port.Tests.ps1` does: 16 errors, 8 warnings and 4 info findings. The image is an excerpt; the [full output](docs/demo-scan.txt) is in the repository.*
 
-Numbers, all counted in this repository: 6 skills, 17 helper scripts, 63 gotcha entries, and 187 tests. On Windows PowerShell 5.1 on Windows 10, 178 tests pass and 9 are skipped by design (PowerShell 7 or Linux only, or marked not runnable).
+Numbers, all counted in this repository: 6 skills, 17 helper scripts, 63 gotcha entries, and 189 tests. On Windows PowerShell 5.1 on Windows 10, 180 tests pass and 9 are skipped by design (PowerShell 7 or Linux only, or marked not runnable).
 
 ## How it works
 

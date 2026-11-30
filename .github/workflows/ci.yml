@@ -61,3 +61,30 @@ jobs:
           for s in windows-shell windows-encoding windows-paths-files windows-dev-setup windows-system-readonly port-to-windows; do
             echo "$out" | grep -q "$s" || { echo "missing skill: $s"; exit 1; }
           done
+
+  action:
+    name: action on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scan the non-portable fixture (expect findings, do not fail)
+        id: fixture
+        uses: ./
+        with:
+          path: tests/fixtures/posix-repo
+          fail-on: none
+      - name: Check the fixture outputs
+        shell: pwsh
+        run: |
+          "errors=${{ steps.fixture.outputs.errors }} warnings=${{ steps.fixture.outputs.warnings }} notices=${{ steps.fixture.outputs.notices }}"
+          if ([int]'${{ steps.fixture.outputs.errors }}' -lt 5) { throw 'expected error findings in the fixture' }
+      - name: Scan this repository with fail-on error (must pass)
+        uses: ./
+        with:
+          path: .
+          fail-on: error
+          exclude: fixtures

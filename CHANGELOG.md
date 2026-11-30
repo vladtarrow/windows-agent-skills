@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1 - 2026-11-30
+
+- New GitHub Action, "Windows Compat Scan for Repos" (`action.yml`), for the GitHub Marketplace. It runs the `port-to-windows` scanner on Ubuntu and Windows runners and reports findings as error, warning and notice annotations. It also sets the outputs `errors`, `warnings`, `notices` and `total` and writes a job summary table. Inputs: `path`, `fail-on` (`none`, `error`, `warn` or `info`) and `exclude`.
+- `Find-PosixAssumptions.ps1`: new `-ExtraExcludeDir` parameter, which adds folders to skip on top of the defaults.
+- CI runs the action on `ubuntu-latest` and `windows-latest`. The test suite now has 189 tests.
+
 ## v0.1.0 - 2026-11-30
 
 First release.

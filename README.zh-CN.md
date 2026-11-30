@@ -34,6 +34,20 @@ Claude Code 插件，在 Claude Code 会话中执行：
 /plugin install windows-agent-skills@windows-agent-skills
 ```
 
+## GitHub Action
+
+在每次 push 或 pull request 时扫描仓库中只适用于 POSIX 的假设，每条结果都会以注释形式标在对应的文件和行上：
+
+```yaml
+- uses: actions/checkout@v7
+- uses: vladtarrow/windows-agent-skills@v0.1.1
+  with:
+    path: .
+    fail-on: error   # none (default), error, warn or info
+```
+
+该 Action 在 Ubuntu 和 Windows runner 上用 PowerShell 7 运行 `Find-PosixAssumptions.ps1`，设置输出 `errors`、`warnings`、`notices` 和 `total`，并在 job summary 中写入结果表。用 `exclude: fixtures,examples` 跳过更多文件夹。
+
 ## 功能
 
 | 技能 | 智能体获得的能力 |
@@ -49,7 +63,7 @@ Claude Code 插件，在 Claude Code 会话中执行：
 
 *对 [tests/fixtures/posix-repo](tests/fixtures/posix-repo) 的 git 副本的一次真实扫描。该示例刻意写成不可移植，并按 `tests/port.Tests.ps1` 的方式额外植入了一个 CRLF 脚本、一个批处理文件，以及在 Windows 磁盘上无法存在的索引条目（`docs/aux.md`、`notes/a:b.md`、`readme.md`、一个符号链接）：16 个错误、8 个警告和 4 条提示信息。图片只是节选；[完整输出](docs/demo-scan.txt)见仓库。*
 
-以下数字均在本仓库中统计：6 个技能、17 个辅助脚本、63 条踩坑记录、187 个测试。在 Windows 10 的 Windows PowerShell 5.1 上，178 个测试通过，9 个按设计跳过（仅适用于 PowerShell 7 或 Linux，或被标记为不可运行）。
+以下数字均在本仓库中统计：6 个技能、17 个辅助脚本、63 条踩坑记录、189 个测试。在 Windows 10 的 Windows PowerShell 5.1 上，180 个测试通过，9 个按设计跳过（仅适用于 PowerShell 7 或 Linux，或被标记为不可运行）。
 
 ## 工作原理
 
