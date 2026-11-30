@@ -1,0 +1,14 @@
+# test scratch output
+/.test-tmp/
+/tests/.tmp/
+*.log
+
+# editors and OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# README demo scratch repository
+/.demo/

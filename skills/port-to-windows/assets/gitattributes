@@ -1,0 +1,21 @@
+# Template .gitattributes for repositories used on Windows and Unix.
+# Store text as LF and check it out as LF everywhere, except Windows batch files.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.pdf binary
+*.woff2 binary
+*.exe binary
+*.dll binary
+
+# After adding this file to an existing repository, renormalize once:
+#   git add --renormalize .
+#   git commit -m "Normalize line endings"

@@ -1,0 +1,41 @@
+# Template: run an existing test suite on Windows too (GitHub Actions).
+# Copy the matrix and the steps you need into .github/workflows/<name>.yml.
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node projects
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+
+      # Python projects (delete the Node steps above)
+      # - uses: actions/setup-python@v7
+      #   with:
+      #     python-version: '3.12'
+      # - run: python -m pip install -e ".[test]"
+      # - run: python -m pytest
+
+# Notes
+# - On windows-latest the default shell is pwsh (PowerShell 7). Keep it for test steps:
+#   `shell: bash` runs Git Bash, whose rm/cp/sed on PATH can hide missing-tool problems.
+#   Use `shell: powershell` to test Windows PowerShell 5.1, `shell: cmd` for cmd.exe.
+# - Environment variables differ per shell: $env:NAME in pwsh, $NAME in bash, %NAME% in cmd.
+#   Prefer the `env:` key of a step, which works for every shell.
+# - Commit a .gitattributes (see gitattributes in this folder) so checkouts on Windows keep LF
+#   where it matters; the runner's git, like Git for Windows, may convert to CRLF otherwise.
+# - Leave PYTHONUTF8 unset in at least one Windows job: the runner's ANSI code page (1252)
+#   then exposes open() calls that forgot encoding="utf-8".

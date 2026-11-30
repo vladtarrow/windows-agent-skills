@@ -1,0 +1,19 @@
+{
+  "name": "windows-agent-skills",
+  "owner": {
+    "name": "Vladyslav Tarasenko"
+  },
+  "metadata": {
+    "description": "Skills that make coding agents work on native Windows."
+  },
+  "plugins": [
+    {
+      "name": "windows-agent-skills",
+      "source": "./",
+      "description": "Six tested skills for native Windows: windows-shell, windows-encoding, windows-paths-files, windows-dev-setup, windows-system-readonly and port-to-windows.",
+      "version": "0.1.0",
+      "category": "development",
+      "tags": ["windows", "powershell", "encoding", "porting"]
+    }
+  ]
+}

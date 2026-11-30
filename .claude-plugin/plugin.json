@@ -1,0 +1,24 @@
+{
+  "name": "windows-agent-skills",
+  "version": "0.1.0",
+  "description": "Make coding agents competent on native Windows: PowerShell 5.1/7, cmd and Git Bash rules, UTF-8 end to end, paths and file locks, no-admin dev setup, read-only system inspection, and porting repos to Windows. Six tested skills with helper scripts for stock Windows PowerShell 5.1.",
+  "author": {
+    "name": "Vladyslav Tarasenko",
+    "url": "https://github.com/vladtarrow"
+  },
+  "homepage": "https://github.com/vladtarrow/windows-agent-skills",
+  "repository": "https://github.com/vladtarrow/windows-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "windows",
+    "powershell",
+    "cmd",
+    "git-bash",
+    "encoding",
+    "utf-8",
+    "agent-skills",
+    "skills",
+    "porting",
+    "developer-tools"
+  ]
+}
