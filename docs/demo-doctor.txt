@@ -1,0 +1,39 @@
+windows-agent-skills doctor (read-only)
+INFO  Windows                  Windows 10 Home Single Language 22H2 (build 19045)
+INFO  Account                  not admin
+                               fix: Use per-user installs (winget --scope user, scoop). Never trigger UAC prompts.
+PASS  PowerShell               Windows PowerShell 5.1.19041.6456
+INFO  PowerShell 7 (pwsh)      not installed
+                               fix: Fine: write commands for Windows PowerShell 5.1 (no && or ||; see windows-shell).
+WARN  Execution policy         new shells use 'Restricted': .ps1 files and npm.ps1 or venv Activate.ps1 will not run
+                               fix: One run: powershell -ExecutionPolicy Bypass -File x.ps1. Lasting (ask the user): Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+WARN  Code pages               ANSI 1251, OEM 866: captured Python/console output is not UTF-8
+                               fix: Per session: set PYTHONUTF8=1 and the console to UTF-8 (windows-encoding: Enable-Utf8Session.ps1).
+WARN  bash on PATH             'bash' starts WSL (C:\Windows\system32\bash.exe), not Git Bash
+                               fix: Call Git Bash by full path: "C:\Program Files\Git\bin\bash.exe"
+PASS  python                   Python 3.12.10 at ~\AppData\Local\Programs\Python\Python312\python.exe
+WARN  python3                  is the Microsoft Store alias (exit code 9009), not a real Python
+                               fix: Write python or py -3 on Windows, never python3.
+PASS  py launcher              installs: 3.14, 3.12, Astral/CPython3.11.17
+WARN  Python output encoding   captured print() uses cp1251; non-ASCII output raises UnicodeEncodeError
+                               fix: Set $env:PYTHONUTF8 = '1' or run python -X utf8.
+WARN  node                     v18.18.0 is end-of-life (Node 18 ended 2025-04-30)
+                               fix: Upgrade to an LTS (22 or 24): winget upgrade -e --id OpenJS.NodeJS.LTS, or a user-level manager such as fnm (ask the user first).
+INFO  npm shim                 npm is a .cmd shim: spawn('npm') from Node needs shell: true (or cross-spawn)
+PASS  npm global bin           ~\AppData\Roaming\npm is on PATH
+PASS  git                      2.26.0.windows.1
+WARN  git core.autocrlf        true (set in C:/Program Files/Git/etc/gitconfig)
+                               fix: New clones get CRLF files; shell scripts then fail in WSL, Docker and CI. Commit a .gitattributes (port-to-windows).
+WARN  git core.longpaths       not set: git skips paths over 260 characters and still exits 0
+                               fix: git config core.longpaths true in the repository; --global only with the user's consent.
+INFO  git core.symlinks        false: repository symlinks are checked out as text files
+PASS  Long paths (OS)          LongPathsEnabled = 1
+INFO  Developer Mode           off: creating symlinks needs admin; use junctions for folders
+INFO  Package managers         winget, choco (needs admin by default)
+INFO  C++ build tools          MSVC not found: packages without prebuilt binaries will fail to build
+                               fix: Prefer versions with prebuilt wheels or binaries. Installing Build Tools needs admin; the user decides.
+WARN  PATH missing folders     1: C:\Users\<user>\.dnx\bin
+                               fix: Harmless but slows lookups; the user can remove them in System Properties > Environment Variables.
+INFO  PATH duplicates          6 duplicate entries
+INFO  User PATH                edit with Add-UserPath.ps1, never with setx (it truncates to 1024 characters)
+Summary: 6 PASS, 9 WARN, 0 FAIL

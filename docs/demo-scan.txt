@@ -1,0 +1,86 @@
+Scanned 14 files in posix-demo (git ls-files).
+ERROR no-gitattributes-eol   .gitattributes
+      no line-ending rules
+      fix: Add: "* text=auto eol=lf", "*.bat text eol=crlf", "*.cmd text eol=crlf" (Git for Windows defaults to core.autocrlf=true, so shell scripts get CRLF and fail in WSL, Docker and CI).
+ERROR name-reserved          docs/aux.md
+      aux.md
+      fix: Rename it: CON, PRN, AUX, NUL, COM1-9 and LPT1-9 are device names on Windows, with any extension.
+ERROR name-invalid-char      notes/a:b.md
+      a:b.md
+      fix: Rename it: < > : " | ? * \ and control characters are not allowed in Windows file names.
+ERROR npm-rm                 package.json:6
+      "clean": rm -rf dist -- rm is not a cmd.exe command
+      fix: Use rimraf <dir>, or node -e "require('fs').rmSync('dist',{recursive:true,force:true})".
+ERROR npm-env-prefix         package.json:7
+      "build": NODE_ENV=production node build.mjs -- VAR=value command is POSIX syntax
+      fix: Use cross-env VAR=value command, or set the value in code/config.
+ERROR npm-single-quotes      package.json:8
+      "lint": eslint 'src/**/*.mjs' -- cmd.exe passes single quotes literally
+      fix: Use escaped double quotes in package.json: \"src/**/*.js\".
+ERROR npm-shell-script       package.json:9
+      "setup": ./scripts/setup.sh -- runs a shell script
+      fix: Port it to node scripts/<name>.mjs (or Python), or ship a .ps1 next to the .sh and pick by platform.
+ERROR npm-background-amp     package.json:10
+      "dev": node server.mjs & node worker.mjs -- a single & runs commands one after another in cmd.exe, not in parallel
+      fix: Use concurrently "a" "b" or npm-run-all -p a b.
+ERROR npm-cp-mv              package.json:11
+      "copy": mkdir -p dist && cp -r assets dist/assets -- cp/mv are not cmd.exe commands
+      fix: Use node -e "require('fs').cpSync('a','b',{recursive:true})" (Node 16.7+), or cpy-cli / shx.
+ERROR npm-mkdir-p            package.json:11
+      "copy": mkdir -p dist && cp -r assets dist/assets -- cmd.exe mkdir -p creates a folder named -p
+      fix: Use node -e "require('fs').mkdirSync('a/b',{recursive:true})" or mkdirp.
+ERROR name-case-collision    README.md
+      README.md vs readme.md
+      fix: Rename one: Windows treats names that differ only by case as the same file.
+ERROR sh-crlf                scripts/ci.sh
+      2 CRLF line endings
+      fix: Convert to LF and add "*.sh text eol=lf" to .gitattributes; bash on Linux fails with $'\r': command not found.
+ERROR node-url-pathname      src/paths.mjs:4
+      const here = new URL('.', import.meta.url).pathname;
+      fix: pathname is /C:/... on Windows: use fileURLToPath(import.meta.url) from node:url.
+ERROR node-spawn-shim        src/paths.mjs:7
+      spawn('npm', ['install'], { stdio: 'inherit' });
+      fix: These are .cmd shims on Windows: spawn() gives ENOENT, and .cmd without shell:true gives EINVAL (Node 18.20.2+/20.12.2+). Use cross-spawn, or { shell: true } with fixed arguments.
+ERROR py-unix-module         tools/sync.py:1
+      import fcntl
+      fix: Unix-only module: guard with if sys.platform != "win32", or use msvcrt / portalocker / getpass.getuser().
+ERROR py-unix-signal         tools/sync.py:12
+      os.kill(os.getpid(), signal.SIGKILL)
+      fix: This signal does not exist on Windows: guard with hasattr(signal, "SIGHUP") or sys.platform.
+WARN  ci-no-windows          .github/workflows/ci.yml
+      no workflow runs on Windows
+      fix: Add windows-latest to the job matrix; see the port-to-windows skill, assets/windows-ci.yml.
+WARN  bat-lf                 build.cmd
+      LF line endings
+      fix: Batch files need CRLF: add "*.bat text eol=crlf" and "*.cmd text eol=crlf" to .gitattributes.
+WARN  git-symlink            link-to-assets
+      symbolic link in the repository
+      fix: Git for Windows checks symlinks out as text files (core.symlinks=false). Replace with a real file, a copy step, or a junction created by a setup script.
+WARN  node-home-env          src/paths.mjs:5
+      const cacheDir = process.env.HOME + '/.cache/posix-demo';
+      fix: HOME is usually unset on Windows: use os.homedir().
+WARN  node-tmp-path          src/paths.mjs:6
+      fs.writeFileSync('/tmp/posix-demo.json', JSON.stringify({ here, cacheDir }));
+      fix: Use os.tmpdir() (and path.join).
+WARN  py-open-encoding       tools/sync.py:8
+      with open(src) as f:
+      fix: Text-mode open() uses the ANSI code page on Windows (cp1252, cp1251, ...): pass encoding="utf-8".
+WARN  py-os-rename           tools/sync.py:10
+      os.rename(src, dst)
+      fix: os.rename raises FileExistsError on Windows when the target exists: use os.replace.
+WARN  py-subprocess-text     tools/sync.py:11
+      subprocess.run('ls -la', shell=True, text=True)
+      fix: text=True decodes with the ANSI code page on Windows: pass encoding="utf-8" (and errors="replace").
+INFO  makefile               Makefile
+      make is not installed on Windows by default
+      fix: Keep the Makefile for Unix users, but make the main tasks reachable without make (npm scripts, a Node/Python task script, or just).
+INFO  sh-without-alternative scripts/ci.sh
+      bash script with no Windows counterpart
+      fix: If users or CI run it on Windows, port it to Node/Python or add a .ps1 with the same name.
+INFO  sh-without-alternative scripts/setup.sh
+      bash script with no Windows counterpart
+      fix: If users or CI run it on Windows, port it to Node/Python or add a .ps1 with the same name.
+INFO  py-shell-true          tools/sync.py:11
+      subprocess.run('ls -la', shell=True, text=True)
+      fix: shell=True runs cmd.exe on Windows: POSIX syntax (|, ls, $VAR) fails. Pass a list and drop the shell.
+Summary: 16 error, 8 warn, 4 info
