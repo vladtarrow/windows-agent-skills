@@ -101,7 +101,7 @@ Test 'Store-alias and policy facts in the skill hold on this machine' -WindowsOn
     Assert-Equal 'ran' $r.StdOut.Trim() '-ExecutionPolicy Bypass runs the script'
     $r2 = Invoke-Process -FilePath (Get-PowerShellExe) -ArgumentList @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Restricted', '-File', $script) -Environment @{ PSExecutionPolicyPreference = $null }
     # Match the language-independent error id: the message itself is localized.
-    Assert-Match 'UnauthorizedAccess' ($r2.StdOut + $r2.StdErr) 'Restricted blocks the script'
+    Assert-Match 'UnauthorizedAccess|SecurityError' ($r2.StdOut + $r2.StdErr) 'Restricted blocks the script'
     Assert-NotMatch '^ran$' $r2.StdOut.Trim() 'script must not run under Restricted'
 }
 

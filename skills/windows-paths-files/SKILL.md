@@ -38,7 +38,7 @@ license: MIT
 
 ## Links and permissions
 
-- **Symbolic links need admin or Developer Mode** (`Administrator privilege required for this operation`). Without them, use a **junction** for folders (`New-Item -ItemType Junction -Path link -Target dir`, local drives only) or a **hard link** for files (`New-Item -ItemType HardLink`, same volume). Both work without admin.
+- **Symbolic links need admin or Developer Mode** (`Administrator privilege required for this operation`). Without them, use a **junction** for folders (`New-Item -ItemType Junction -Path link -Target C:ullpathdir`; PowerShell 7 requires an absolute target; local drives only) or a **hard link** for files (`New-Item -ItemType HardLink`, same volume). Both work without admin.
 - Git for Windows defaults to `core.symlinks=false`, so symlinks in a repository are checked out as small text files containing the target path. List them with `git ls-files -s | Select-String '^120000'`.
 - Windows has no executable bit. Git keeps one with `git update-index --chmod=+x script.sh`, which Linux and macOS users need.
 - Read permissions with `icacls <path>` or `Get-Acl`. Never change ACLs, take ownership (`takeown`) or turn off Defender's Controlled Folder Access yourself. These are security decisions for the user.

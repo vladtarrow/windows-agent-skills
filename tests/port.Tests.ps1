@@ -115,7 +115,7 @@ Test 'documented npm script replacements work through npm run (cmd.exe)' -Window
 }
 
 Test 'Node path, import and spawn facts from the skill' -WindowsOnly {
-    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
+    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $node) { Skip-Test 'needs node' }
     $d = New-TestDir 'node'
     $mod = Join-Path $d 'mod.mjs'
@@ -152,7 +152,7 @@ console.log(JSON.stringify(out));
 }
 
 Test 'SIGTERM handlers do not run on Windows' -WindowsOnly {
-    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
+    $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $node) { Skip-Test 'needs node' }
     $d = New-TestDir 'sig'
     $marker = Join-Path $d 'handler-ran.txt'

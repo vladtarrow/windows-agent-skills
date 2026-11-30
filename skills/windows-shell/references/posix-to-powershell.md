@@ -53,7 +53,7 @@ Fixture files used by the cells: `a.txt` (lines `line1` to `line10`), `b.txt`, `
 | file name | `basename /a/b/c.txt` | `Split-Path -Leaf 'C:\a\b\c.txt'` | `for %f in ("C:\a\b\c.txt") do @echo %~nxf` | |
 | parent folder | `dirname /a/b/c.txt` | `Split-Path -Parent 'C:\a\b\c.txt'` | `for %f in ("C:\a\b\c.txt") do @echo %~dpf` | |
 | absolute path | `realpath a.txt` | `(Resolve-Path a.txt).Path` | `for %f in (a.txt) do @echo %~ff` | |
-| directory link | `ln -s src srclink` | `New-Item -ItemType Junction -Path srclink -Target src` | `mklink /j srclink src` | Junctions need no admin. Symbolic links need admin or Developer Mode. Git Bash `ln -s` exits 0 but copies the folder unless `MSYS=winsymlinks:nativestrict` is set. |
+| directory link | `ln -s src srclink` | `New-Item -ItemType Junction -Path srclink -Target (Resolve-Path src).Path` | `mklink /j srclink src` | Junctions need no admin. PowerShell 7 rejects a relative target (`Creating a junction requires an absolute path for the target.`); 5.1 accepts it. Symbolic links need admin or Developer Mode. Git Bash `ln -s` exits 0 but copies the folder unless `MSYS=winsymlinks:nativestrict` is set. |
 | make executable | `chmod +x run.sh` | `git update-index --chmod=+x run.sh` | — | Not tested: needs a git repository. Windows has no executable bit; git records it. |
 | tar archive | `tar -czf out.tgz src && tar -tzf out.tgz` | `tar -czf out.tgz src; tar -tzf out.tgz` | `tar -czf out.tgz src && tar -tzf out.tgz` | `tar.exe` ships with Windows 10 1803 and later. |
 | zip archive | — | `Compress-Archive -Path src -DestinationPath out.zip; Expand-Archive out.zip -DestinationPath unzipped` | — | Git Bash lacks `zip`. |

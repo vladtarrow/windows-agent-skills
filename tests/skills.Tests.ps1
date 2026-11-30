@@ -120,7 +120,7 @@ Test 'plugin and marketplace manifests are valid' {
 }
 
 Test 'no personal data from this machine in tracked files' {
-    $needles = @([Environment]::UserName, [Environment]::MachineName) | Where-Object { $_ -and $_.Length -ge 5 -and $_ -notin @('runner', 'runneradmin') }
+    $needles = @(@([Environment]::UserName, [Environment]::MachineName) | Where-Object { $_ -and $_.Length -ge 5 -and $_ -notin @('runner', 'runneradmin') })
     if ($needles.Count -eq 0) { Skip-Test 'nothing specific to look for on this machine' }
     $files = @(Get-ChildItem -LiteralPath $script:RepoRoot -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' })
     foreach ($f in $files) {
