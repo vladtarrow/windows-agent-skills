@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: windows-latest / ${{ matrix.shell }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Versions
+        shell: cmd
+        run: |
+          ver
+          ${{ matrix.shell }} -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"
+          node --version
+          python --version
+          git --version
+      - name: Tests (${{ matrix.shell }})
+        shell: cmd
+        run: ${{ matrix.shell }} -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tests\run-tests.ps1
+
+  linux:
+    name: ubuntu-latest / pwsh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests (Windows-only tests are skipped)
+        shell: pwsh
+        run: ./tests/run-tests.ps1
+
+  skills-cli:
+    name: skills CLI discovers all skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: npx skills add . --list
+        shell: bash
+        run: |
+          out="$(npx --yes skills@1.9.1 add . --list 2>&1)"
+          echo "$out"
+          for s in windows-shell windows-encoding windows-paths-files windows-dev-setup windows-system-readonly port-to-windows; do
+            echo "$out" | grep -q "$s" || { echo "missing skill: $s"; exit 1; }
+          done

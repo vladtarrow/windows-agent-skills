@@ -1,0 +1,14 @@
+{
+  "name": "posix-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "NODE_ENV=production node build.mjs",
+    "lint": "eslint 'src/**/*.mjs'",
+    "setup": "./scripts/setup.sh",
+    "dev": "node server.mjs & node worker.mjs",
+    "copy": "mkdir -p dist && cp -r assets dist/assets",
+    "test": "node --test"
+  }
+}
